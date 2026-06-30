@@ -1,0 +1,558 @@
+/* ==========================================================================
+   Quiz App — Notebook-themed Skin
+   Color palette:
+     Background:  #F7F3EB (warm off-white)
+     Ink:         #1E1E1E (graphite)
+     Accent:      #F08C3A (marker orange)
+     Muted:       #888888
+   ========================================================================== */
+
+@import url('https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Inter:wght@400;500;600;700&display=swap');
+
+/* --- Reset & Base ------------------------------------------------------- */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg:       #F7F3EB;
+  --ink:      #1E1E1E;
+  --accent:   #F08C3A;
+  --accent-light: #fde8d0;
+  --muted:    #888888;
+  --correct:  #3aa85c;
+  --wrong:    #d94040;
+  --line:     rgba(160, 140, 120, 0.12);
+  --font-body: 'Inter', system-ui, -apple-system, sans-serif;
+  --font-heading: 'Caveat', cursive;
+  --radius:   8px;
+}
+
+html { font-size: 16px; }
+
+body {
+  font-family: var(--font-body);
+  background-color: var(--bg);
+  color: var(--ink);
+  line-height: 1.6;
+  min-height: 100vh;
+  /* Notebook ruled lines — subtle background */
+  background-image:
+    repeating-linear-gradient(
+      to bottom,
+      transparent,
+      transparent 31px,
+      var(--line) 31px,
+      var(--line) 32px
+    );
+  background-size: 100% 32px;
+  background-position: 0 8px;
+}
+
+/* --- Layout ------------------------------------------------------------- */
+.app-shell {
+  max-width: 780px;
+  margin: 0 auto;
+  padding: 24px 20px 60px;
+}
+
+/* --- Navigation --------------------------------------------------------- */
+.nav-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 28px;
+  border-bottom: 2px solid var(--line);
+  padding-bottom: 12px;
+}
+
+.nav-bar .brand {
+  font-family: var(--font-heading);
+  font-size: 2rem;
+  font-weight: 700;
+  color: var(--accent);
+  margin-right: auto;
+  letter-spacing: 0.5px;
+}
+
+.nav-btn {
+  background: none;
+  border: 2px solid transparent;
+  font-family: var(--font-body);
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--muted);
+  padding: 6px 14px;
+  border-radius: var(--radius);
+  cursor: pointer;
+  transition: color 0.15s, border-color 0.15s;
+}
+.nav-btn:hover, .nav-btn.active {
+  color: var(--ink);
+  border-color: var(--accent);
+}
+.nav-btn.active {
+  background: var(--accent-light);
+  color: var(--accent);
+}
+
+/* --- Page headers ------------------------------------------------------- */
+.page-title {
+  font-family: var(--font-heading);
+  font-size: 2.2rem;
+  font-weight: 700;
+  color: var(--ink);
+  margin-bottom: 4px;
+  position: relative;
+  display: inline-block;
+}
+.page-title::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  bottom: -2px;
+  width: 100%;
+  height: 3px;
+  background: var(--accent);
+  border-radius: 2px;
+}
+
+.page-subtitle {
+  color: var(--muted);
+  font-size: 0.92rem;
+  margin-bottom: 24px;
+  margin-top: 6px;
+}
+
+/* --- Cards & Sections --------------------------------------------------- */
+.card {
+  background: rgba(255,255,255,0.65);
+  border: 1px solid rgba(0,0,0,0.06);
+  border-radius: var(--radius);
+  padding: 20px 24px;
+  margin-bottom: 18px;
+}
+
+/* --- Setup form (home) -------------------------------------------------- */
+.setup-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  align-items: flex-end;
+  margin-bottom: 18px;
+}
+.setup-group {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex: 1 1 180px;
+}
+.setup-group label {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+}
+.setup-group select, .setup-group input {
+  font-family: var(--font-body);
+  font-size: 0.95rem;
+  padding: 8px 12px;
+  border: 1.5px solid rgba(0,0,0,0.12);
+  border-radius: var(--radius);
+  background: #fff;
+  color: var(--ink);
+  outline: none;
+  transition: border-color 0.15s;
+}
+.setup-group select:focus, .setup-group input:focus {
+  border-color: var(--accent);
+}
+
+/* --- Buttons ------------------------------------------------------------ */
+.btn {
+  font-family: var(--font-body);
+  font-size: 0.95rem;
+  font-weight: 600;
+  padding: 10px 24px;
+  border: none;
+  border-radius: var(--radius);
+  cursor: pointer;
+  transition: opacity 0.15s, transform 0.1s;
+}
+.btn:active { transform: scale(0.97); }
+.btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+.btn-primary {
+  background: var(--accent);
+  color: #fff;
+}
+.btn-primary:hover:not(:disabled) { opacity: 0.88; }
+
+.btn-secondary {
+  background: transparent;
+  color: var(--accent);
+  border: 2px solid var(--accent);
+}
+.btn-secondary:hover:not(:disabled) { background: var(--accent-light); }
+
+.btn-sm {
+  font-size: 0.85rem;
+  padding: 6px 14px;
+}
+
+.btn-danger {
+  background: var(--wrong);
+  color: #fff;
+}
+
+/* --- Topic pills -------------------------------------------------------- */
+.pill {
+  display: inline-block;
+  background: var(--accent-light);
+  color: var(--ink);
+  font-size: 0.78rem;
+  font-weight: 600;
+  padding: 3px 10px;
+  border-radius: 20px;
+  margin: 2px 4px 2px 0;
+}
+
+/* --- Progress bar ------------------------------------------------------- */
+.progress-wrap {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 18px;
+}
+.progress-bar-outer {
+  flex: 1;
+  height: 10px;
+  background: rgba(0,0,0,0.06);
+  border-radius: 5px;
+  overflow: hidden;
+}
+.progress-bar-inner {
+  height: 100%;
+  background: var(--accent);
+  border-radius: 5px;
+  transition: width 0.3s ease;
+}
+.progress-text {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+/* --- Live score --------------------------------------------------------- */
+.score-display {
+  display: flex;
+  gap: 18px;
+  margin-bottom: 16px;
+  font-weight: 600;
+  font-size: 1rem;
+}
+.score-display .correct-count { color: var(--correct); }
+.score-display .wrong-count   { color: var(--wrong); }
+
+/* --- Question card ------------------------------------------------------ */
+.question-card {
+  background: rgba(255,255,255,0.75);
+  border: 1px solid rgba(0,0,0,0.06);
+  border-radius: var(--radius);
+  padding: 24px 28px;
+  margin-bottom: 18px;
+}
+.question-meta {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin-bottom: 12px;
+  flex-wrap: wrap;
+}
+.question-number {
+  font-weight: 700;
+  font-size: 0.9rem;
+  color: var(--accent);
+}
+.difficulty-badge {
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 2px 10px;
+  border-radius: 12px;
+  text-transform: uppercase;
+}
+.difficulty-badge.easy   { background: #d4f5dc; color: #1e6f35; }
+.difficulty-badge.medium { background: #fde8d0; color: #a85c10; }
+.difficulty-badge.hard   { background: #f5d4d4; color: #8f2020; }
+
+.question-text {
+  font-size: 1.08rem;
+  line-height: 1.65;
+  margin-bottom: 18px;
+  font-weight: 500;
+}
+
+/* --- MCQ options -------------------------------------------------------- */
+.options-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+.option-btn {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  width: 100%;
+  text-align: left;
+  background: #fff;
+  border: 2px solid rgba(0,0,0,0.08);
+  border-radius: var(--radius);
+  padding: 12px 16px;
+  font-family: var(--font-body);
+  font-size: 0.95rem;
+  cursor: pointer;
+  transition: border-color 0.12s, background 0.12s;
+  color: var(--ink);
+  line-height: 1.5;
+}
+.option-btn:hover:not(.locked) {
+  border-color: var(--accent);
+  background: var(--accent-light);
+}
+.option-btn .opt-letter {
+  font-weight: 700;
+  color: var(--accent);
+  min-width: 20px;
+}
+.option-btn.selected {
+  border-color: var(--accent);
+  background: var(--accent-light);
+}
+.option-btn.correct-answer {
+  border-color: var(--correct) !important;
+  background: #e8f7ed !important;
+}
+.option-btn.wrong-answer {
+  border-color: var(--wrong) !important;
+  background: #fce8e8 !important;
+}
+.option-btn.locked {
+  cursor: default;
+  opacity: 0.85;
+}
+
+/* --- Open-ended self-assess --------------------------------------------- */
+.self-assess-area {
+  margin-top: 12px;
+}
+.self-assess-btns {
+  display: flex;
+  gap: 10px;
+  margin-top: 12px;
+}
+.self-assess-btns .btn {
+  flex: 1;
+}
+.btn-know {
+  background: var(--correct);
+  color: #fff;
+}
+.btn-dont-know {
+  background: var(--wrong);
+  color: #fff;
+}
+
+/* --- Feedback ----------------------------------------------------------- */
+.feedback {
+  padding: 12px 16px;
+  border-radius: var(--radius);
+  font-weight: 600;
+  font-size: 0.92rem;
+  margin-bottom: 14px;
+}
+.feedback.correct { background: #e8f7ed; color: var(--correct); }
+.feedback.wrong   { background: #fce8e8; color: var(--wrong); }
+
+/* --- History ------------------------------------------------------------ */
+.history-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+.history-table th {
+  text-align: left;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+  padding: 8px 10px;
+  border-bottom: 2px solid var(--line);
+}
+.history-table td {
+  padding: 10px;
+  border-bottom: 1px solid var(--line);
+}
+.history-table tr:hover td { background: rgba(240, 140, 58, 0.04); }
+
+/* --- Topic accuracy bars ------------------------------------------------ */
+.topic-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--line);
+}
+.topic-label {
+  min-width: 160px;
+  font-weight: 600;
+  font-size: 0.88rem;
+}
+.topic-bar-outer {
+  flex: 1;
+  height: 14px;
+  background: rgba(0,0,0,0.05);
+  border-radius: 7px;
+  overflow: hidden;
+}
+.topic-bar-inner {
+  height: 100%;
+  border-radius: 7px;
+  transition: width 0.4s ease;
+}
+.topic-pct {
+  min-width: 48px;
+  text-align: right;
+  font-weight: 700;
+  font-size: 0.85rem;
+}
+.topic-count {
+  min-width: 60px;
+  text-align: right;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+/* --- Summary card (end of quiz) ----------------------------------------- */
+.summary-card {
+  text-align: center;
+  padding: 32px;
+}
+.summary-score {
+  font-size: 3.5rem;
+  font-weight: 700;
+  color: var(--accent);
+  font-family: var(--font-heading);
+}
+.summary-sub {
+  color: var(--muted);
+  margin-bottom: 20px;
+}
+
+/* --- Empty state -------------------------------------------------------- */
+.empty-state {
+  text-align: center;
+  padding: 40px 20px;
+  color: var(--muted);
+}
+.empty-state .icon {
+  font-size: 2.5rem;
+  margin-bottom: 8px;
+}
+
+/* --- Utility ------------------------------------------------------------ */
+.hidden { display: none !important; }
+.mt-8  { margin-top: 8px; }
+.mt-16 { margin-top: 16px; }
+.mt-24 { margin-top: 24px; }
+.mb-8  { margin-bottom: 8px; }
+.mb-16 { margin-bottom: 16px; }
+.text-center { text-align: center; }
+.flex-gap { display: flex; gap: 10px; flex-wrap: wrap; }
+
+/* --- Responsive --------------------------------------------------------- */
+@media (max-width: 600px) {
+  .app-shell { padding: 14px 12px 40px; }
+  .question-card { padding: 16px 14px; }
+  .setup-group { flex: 1 1 100%; }
+  .nav-bar .brand { font-size: 1.6rem; }
+  .topic-label { min-width: 100px; font-size: 0.82rem; }
+}
+
+/* --- Flashcards --------------------------------------------------------- */
+.flashcard-scene {
+  perspective: 1000px;
+  width: 100%;
+  height: 380px;
+  margin-bottom: 24px;
+}
+.flashcard {
+  width: 100%;
+  height: 100%;
+  position: relative;
+  transition: transform 0.6s cubic-bezier(0.4, 0.0, 0.2, 1);
+  transform-style: preserve-3d;
+  cursor: pointer;
+}
+.flashcard.is-flipped {
+  transform: rotateY(180deg);
+}
+.flashcard-face {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  backface-visibility: hidden;
+  border-radius: var(--radius);
+  padding: 32px 24px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  background: rgba(255,255,255,0.85);
+  border: 1px solid rgba(0,0,0,0.06);
+  box-shadow: 0 4px 12px rgba(0,0,0,0.03);
+}
+.flashcard-back {
+  transform: rotateY(180deg);
+  background: var(--accent-light);
+  border-color: var(--accent);
+}
+.flashcard-text {
+  font-size: 1.25rem;
+  font-weight: 600;
+  line-height: 1.5;
+}
+.flashcard-hint {
+  font-size: 1.05rem;
+  line-height: 1.6;
+  font-weight: 500;
+  text-align: left;
+}
+.flashcard-meta {
+  position: absolute;
+  top: 16px;
+  left: 16px;
+  right: 16px;
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+.flashcard-controls {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+}
+.status-pill {
+  font-size: 0.75rem;
+  font-weight: 700;
+  padding: 2px 10px;
+  border-radius: 12px;
+  text-transform: uppercase;
+}
+.status-unseen { background: #e0e0e0; color: #555; }
+.status-reviewing { background: #fde8d0; color: #a85c10; }
+.status-mastered { background: #d4f5dc; color: #1e6f35; }

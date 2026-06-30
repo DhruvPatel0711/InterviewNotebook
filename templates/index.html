@@ -1,0 +1,785 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="ML/DS & Aptitude Interview Quiz App — daily flashcard and quiz practice with weak-topic tracking">
+  <title>InterviewNotebook — ML/DS & Aptitude Practice</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+
+<div class="app-shell">
+
+  <!-- ─── NAV ────────────────────────────────────────────────────── -->
+  <nav class="nav-bar">
+    <span class="brand">InterviewNotebook</span>
+    <button class="nav-btn active" data-page="quiz" id="nav-quiz">Quiz</button>
+    <button class="nav-btn" data-page="flashcards" id="nav-flashcards">Flashcards</button>
+    <button class="nav-btn" data-page="history" id="nav-history">History</button>
+    <button class="nav-btn" data-page="settings" id="nav-settings">Settings</button>
+  </nav>
+
+  <!-- ================================================================
+       PAGE: QUIZ (Setup → Active → Summary)
+       ================================================================ -->
+  <section id="page-quiz">
+
+    <!-- Setup -->
+    <div id="quiz-setup">
+      <h1 class="page-title">Start a Quiz</h1>
+      <p class="page-subtitle">Pick a dataset and topic, then go.</p>
+
+      <div class="card">
+        <div class="setup-row">
+          <div class="setup-group">
+            <label for="sel-dataset">Dataset</label>
+            <select id="sel-dataset"></select>
+          </div>
+          <div class="setup-group">
+            <label for="sel-topic">Topic</label>
+            <select id="sel-topic">
+              <option value="all">All Topics</option>
+            </select>
+          </div>
+          <div class="setup-group">
+            <label for="sel-count">Questions</label>
+            <select id="sel-count">
+              <option value="5">5</option>
+              <option value="10" selected>10</option>
+              <option value="20">20</option>
+              <option value="30">30</option>
+              <option value="50">50</option>
+            </select>
+          </div>
+        </div>
+        <button class="btn btn-primary" id="btn-start-quiz">Start Quiz</button>
+      </div>
+
+      <div id="dataset-info" class="mt-16" style="font-size:0.88rem;color:var(--muted)"></div>
+    </div>
+
+    <!-- Active Quiz -->
+    <div id="quiz-active" class="hidden">
+      <div class="progress-wrap">
+        <div class="progress-bar-outer">
+          <div class="progress-bar-inner" id="progress-fill" style="width:0%"></div>
+        </div>
+        <span class="progress-text" id="progress-text">0 / 0</span>
+      </div>
+
+      <div class="score-display">
+        <span>Score: <span class="correct-count" id="live-correct">0</span> ✓</span>
+        <span><span class="wrong-count" id="live-wrong">0</span> ✗</span>
+      </div>
+
+      <div id="question-container"></div>
+    </div>
+
+    <!-- Summary -->
+    <div id="quiz-summary" class="hidden">
+      <div class="card summary-card">
+        <div class="summary-score" id="summary-score-text">0%</div>
+        <p class="summary-sub" id="summary-detail">0 / 0 correct</p>
+
+        <div id="summary-topics" class="mt-24 mb-16" style="text-align:left"></div>
+
+        <div class="flex-gap" style="justify-content:center">
+          <button class="btn btn-primary" id="btn-play-again">Play Again</button>
+          <button class="btn btn-secondary" id="btn-view-history">View History</button>
+        </div>
+      </div>
+    </div>
+
+  </section>
+
+  <!-- ================================================================
+       PAGE: HISTORY
+       ================================================================ -->
+  <section id="page-history" class="hidden">
+    <h1 class="page-title">History</h1>
+    <p class="page-subtitle">Past sessions &amp; weak-topic analysis.</p>
+
+    <!-- Filter by dataset -->
+    <div class="mb-16">
+      <label style="font-size:0.82rem;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:0.3px;">
+        Filter dataset:
+      </label>
+      <select id="history-ds-filter" style="font-family:var(--font-body);font-size:0.9rem;padding:6px 10px;border:1.5px solid rgba(0,0,0,0.12);border-radius:var(--radius);background:#fff;color:var(--ink);margin-left:6px;">
+        <option value="">All</option>
+        <option value="ml">ML / DS</option>
+        <option value="aptitude">Aptitude</option>
+      </select>
+    </div>
+
+    <!-- Weak topics -->
+    <div class="card">
+      <h2 style="font-family:var(--font-heading);font-size:1.5rem;margin-bottom:12px;position:relative;display:inline-block;">
+        Topic Accuracy
+        <span style="position:absolute;left:0;bottom:-2px;width:100%;height:3px;background:var(--accent);border-radius:2px;"></span>
+      </h2>
+      <div id="weak-topics-list"></div>
+    </div>
+
+    <!-- Sessions table -->
+    <div class="card mt-16">
+      <h2 style="font-family:var(--font-heading);font-size:1.5rem;margin-bottom:12px;position:relative;display:inline-block;">
+        Past Sessions
+        <span style="position:absolute;left:0;bottom:-2px;width:100%;height:3px;background:var(--accent);border-radius:2px;"></span>
+      </h2>
+      <div id="sessions-table-wrap"></div>
+    </div>
+  </section>
+
+  <!-- ================================================================
+       PAGE: FLASHCARDS
+       ================================================================ -->
+  <section id="page-flashcards" class="hidden">
+    <h1 class="page-title">ML Concepts</h1>
+    <p class="page-subtitle">Learn & review ML theory with spaced repetition.</p>
+
+    <!-- Interactive Filter Panel -->
+    <div class="card mb-16">
+      <div class="setup-row" style="margin-bottom:0">
+        <div class="setup-group">
+          <label for="fc-filter-topic">Topic</label>
+          <select id="fc-filter-topic">
+            <option value="all">All Topics</option>
+          </select>
+        </div>
+        <div class="setup-group">
+          <label for="fc-filter-difficulty">Difficulty</label>
+          <select id="fc-filter-difficulty">
+            <option value="all">All Difficulties</option>
+            <option value="Easy">Easy</option>
+            <option value="Medium">Medium</option>
+            <option value="Hard">Hard</option>
+          </select>
+        </div>
+        <div class="setup-group">
+          <label for="fc-filter-status">Status</label>
+          <select id="fc-filter-status">
+            <option value="all">All</option>
+            <option value="unseen">Unseen</option>
+            <option value="reviewing">Reviewing</option>
+            <option value="mastered">Mastered</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <div id="flashcard-container" class="card" style="background:transparent; border:none; padding:0; text-align:center; box-shadow:none;">
+      <div class="empty-state">Loading deck...</div>
+    </div>
+    
+    <div id="flashcard-controls" class="flashcard-controls hidden">
+      <button class="btn btn-secondary" id="btn-fc-reviewing">Still Reviewing</button>
+      <button class="btn btn-primary" id="btn-fc-mastered">Mastered It ✓</button>
+    </div>
+  </section>
+
+  <!-- ================================================================
+       PAGE: SETTINGS
+       ================================================================ -->
+  <section id="page-settings" class="hidden">
+    <h1 class="page-title">Settings</h1>
+    <p class="page-subtitle">App configuration.</p>
+
+    <div class="card">
+      <p class="mb-16">Clear all quiz history and weak-topic data. This cannot be undone.</p>
+      <div id="reset-default">
+        <button class="btn btn-danger" id="btn-reset-history">Reset All History</button>
+      </div>
+      <div id="reset-confirm" class="hidden">
+        <p style="font-weight:600;color:var(--wrong);margin-bottom:10px;">⚠ Are you sure? This will permanently delete all sessions and scores.</p>
+        <div class="flex-gap">
+          <button class="btn btn-danger" id="btn-reset-yes">Yes, Delete Everything</button>
+          <button class="btn btn-secondary" id="btn-reset-cancel">Cancel</button>
+        </div>
+      </div>
+      <div id="reset-done" class="hidden">
+        <p style="font-weight:600;color:var(--correct);">✓ All history has been cleared.</p>
+      </div>
+    </div>
+  </section>
+
+</div><!-- /.app-shell -->
+
+
+<!-- ====================================================================
+     JAVASCRIPT — All app logic
+     ==================================================================== -->
+<script>
+(function() {
+  "use strict";
+
+  // ── State ──────────────────────────────────────────────────────────
+  let datasets = {};          // metadata from /api/datasets
+  let quiz = JSON.parse(localStorage.getItem('quiz_state')) || null; // active quiz state
+
+  let fullFlashcardDeck = []; // The complete flashcard deck from API
+  let flashcards = [];        // The currently filtered deck
+  let fcIndex = 0;
+
+  // ── DOM refs ───────────────────────────────────────────────────────
+  const $ = (s) => document.querySelector(s);
+  const $$ = (s) => document.querySelectorAll(s);
+
+  // Pages
+  const pages = { 
+    quiz: $('#page-quiz'), 
+    flashcards: $('#page-flashcards'),
+    history: $('#page-history'), 
+    settings: $('#page-settings') 
+  };
+  const navBtns = $$('.nav-btn[data-page]');
+
+  // Quiz sub-views
+  const quizSetup   = $('#quiz-setup');
+  const quizActive  = $('#quiz-active');
+  const quizSummary = $('#quiz-summary');
+
+  // ── Navigation ─────────────────────────────────────────────────────
+  function showPage(name) {
+    Object.values(pages).forEach(p => p.classList.add('hidden'));
+    pages[name].classList.remove('hidden');
+    navBtns.forEach(b => b.classList.toggle('active', b.dataset.page === name));
+
+    if (name === 'history') loadHistory();
+    if (name === 'flashcards') loadFlashcards();
+    if (name === 'quiz' && quiz && quiz.current < quiz.total) {
+      quizSetup.classList.add('hidden');
+      quizSummary.classList.add('hidden');
+      quizActive.classList.remove('hidden');
+      renderQuestion();
+    }
+  }
+
+  navBtns.forEach(b => b.addEventListener('click', () => showPage(b.dataset.page)));
+
+  // ── Fetch helpers ──────────────────────────────────────────────────
+  async function api(url, opts) {
+    const res = await fetch(url, opts);
+    return res.json();
+  }
+
+  // ── Initialise datasets ────────────────────────────────────────────
+  async function init() {
+    datasets = await api('/api/datasets');
+    const sel = $('#sel-dataset');
+    sel.innerHTML = '';
+    for (const [key, info] of Object.entries(datasets)) {
+      const opt = document.createElement('option');
+      opt.value = key;
+      opt.textContent = info.label + ` (${info.count})`;
+      sel.appendChild(opt);
+    }
+    sel.addEventListener('change', updateTopics);
+    updateTopics();
+
+    // Resume active quiz if state exists
+    if (quiz && quiz.current < quiz.total) {
+      quizSetup.classList.add('hidden');
+      quizSummary.classList.add('hidden');
+      quizActive.classList.remove('hidden');
+      renderQuestion();
+    }
+  }
+
+  function updateTopics() {
+    const ds = $('#sel-dataset').value;
+    const info = datasets[ds];
+    const sel = $('#sel-topic');
+    sel.innerHTML = '<option value="all">All Topics</option>';
+    if (info) {
+      info.topics.forEach(t => {
+        const opt = document.createElement('option');
+        opt.value = t;
+        opt.textContent = t;
+        sel.appendChild(opt);
+      });
+      $('#dataset-info').textContent = `${info.count} questions available across ${info.topics.length} topic(s).`;
+    }
+  }
+
+  // ── Start quiz ─────────────────────────────────────────────────────
+  $('#btn-start-quiz').addEventListener('click', startQuiz);
+
+  async function startQuiz() {
+    const dataset = $('#sel-dataset').value;
+    const topic = $('#sel-topic').value;
+    const count = parseInt($('#sel-count').value);
+
+    const res = await api('/api/quiz/start', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ dataset, topic, count }),
+    });
+
+    if (res.error) { alert(res.error); return; }
+
+    quiz = {
+      sessionId: res.session_id,
+      dataset: dataset,
+      questions: res.questions,
+      total: res.total,
+      current: 0,
+      correct: 0,
+      wrong: 0,
+      topicResults: {},  // topic -> { correct, total }
+    };
+    saveQuizState();
+
+    quizSetup.classList.add('hidden');
+    quizSummary.classList.add('hidden');
+    quizActive.classList.remove('hidden');
+    renderQuestion();
+  }
+
+  function saveQuizState() {
+    if (quiz) {
+      localStorage.setItem('quiz_state', JSON.stringify(quiz));
+    } else {
+      localStorage.removeItem('quiz_state');
+    }
+  }
+
+  // ── Render question ────────────────────────────────────────────────
+  function renderQuestion() {
+    if (quiz.current >= quiz.total) {
+      showSummary();
+      return;
+    }
+
+    const q = quiz.questions[quiz.current];
+    const num = quiz.current + 1;
+
+    // Progress
+    const pct = Math.round((quiz.current / quiz.total) * 100);
+    $('#progress-fill').style.width = pct + '%';
+    $('#progress-text').textContent = `${num} / ${quiz.total}`;
+    $('#live-correct').textContent = quiz.correct;
+    $('#live-wrong').textContent = quiz.wrong;
+
+    const container = $('#question-container');
+
+    // Difficulty badge
+    const diff = (q.difficulty || 'medium').toLowerCase();
+    const diffHTML = `<span class="difficulty-badge ${diff}">${q.difficulty || 'Medium'}</span>`;
+
+    if (q.type === 'mcq' && q.options) {
+      // ── MCQ ─────────────────────────────────────────────────
+      container.innerHTML = `
+        <div class="question-card">
+          <div class="question-meta">
+            <span class="question-number">Q${num}</span>
+            ${diffHTML}
+            <span class="pill">${q.topic}</span>
+          </div>
+          <p class="question-text">${escapeHtml(q.question)}</p>
+          <ul class="options-list" id="options-list">
+            ${['A','B','C','D'].map(letter => `
+              <li>
+                <button class="option-btn" data-letter="${letter}" id="opt-${letter}">
+                  <span class="opt-letter">${letter}.</span>
+                  <span>${escapeHtml(q.options[letter] || '')}</span>
+                </button>
+              </li>
+            `).join('')}
+          </ul>
+          <div id="feedback-area"></div>
+          <button class="btn btn-primary hidden" id="btn-next-q">Next →</button>
+        </div>
+      `;
+
+      // Option click handlers
+      $$('#options-list .option-btn').forEach(btn => {
+        btn.addEventListener('click', () => handleMCQAnswer(btn.dataset.letter, q));
+      });
+
+    } else {
+      // ── Open-ended (self-assess) ────────────────────────────
+      container.innerHTML = `
+        <div class="question-card">
+          <div class="question-meta">
+            <span class="question-number">Q${num}</span>
+            ${diffHTML}
+            <span class="pill">${q.topic}</span>
+          </div>
+          <p class="question-text">${escapeHtml(q.question)}</p>
+          <div class="self-assess-area">
+            <p style="color:var(--muted);font-size:0.88rem;">Think about your answer, then self-assess:</p>
+            <div class="self-assess-btns mt-8">
+              <button class="btn btn-know" id="btn-knew-it">I Know This ✓</button>
+              <button class="btn btn-dont-know" id="btn-didnt-know">Didn't Know ✗</button>
+            </div>
+          </div>
+          <div id="feedback-area"></div>
+          <button class="btn btn-primary hidden mt-16" id="btn-next-q">Next →</button>
+        </div>
+      `;
+
+      $('#btn-knew-it').addEventListener('click', () => handleSelfAssess(true, q));
+      $('#btn-didnt-know').addEventListener('click', () => handleSelfAssess(false, q));
+    }
+  }
+
+  // ── MCQ answer handler ─────────────────────────────────────────────
+  function handleMCQAnswer(chosen, q) {
+    const isCorrect = chosen === q.answer;
+
+    // Lock all options
+    $$('#options-list .option-btn').forEach(btn => {
+      btn.classList.add('locked');
+      if (btn.dataset.letter === q.answer) btn.classList.add('correct-answer');
+      if (btn.dataset.letter === chosen && !isCorrect) btn.classList.add('wrong-answer');
+    });
+
+    // Feedback
+    const fb = $('#feedback-area');
+    if (isCorrect) {
+      fb.innerHTML = `<div class="feedback correct">✓ Correct!</div>`;
+      quiz.correct++;
+    } else {
+      fb.innerHTML = `<div class="feedback wrong">✗ Wrong — correct answer is ${q.answer}. ${escapeHtml(q.options[q.answer] || '')}</div>`;
+      quiz.wrong++;
+    }
+
+    recordAttempt(q, isCorrect);
+    $('#btn-next-q').classList.remove('hidden');
+    $('#btn-next-q').addEventListener('click', nextQuestion, { once: true });
+  }
+
+  // ── Self-assess handler ────────────────────────────────────────────
+  function handleSelfAssess(knew, q) {
+    // Disable buttons
+    const kbtn = $('#btn-knew-it');
+    const dbtn = $('#btn-didnt-know');
+    if (kbtn) { kbtn.disabled = true; }
+    if (dbtn) { dbtn.disabled = true; }
+
+    const fb = $('#feedback-area');
+    if (knew) {
+      fb.innerHTML = `<div class="feedback correct">✓ Great — marked as known.</div>`;
+      quiz.correct++;
+    } else {
+      fb.innerHTML = `<div class="feedback wrong">✗ Marked for review. Keep practicing!</div>`;
+      quiz.wrong++;
+    }
+
+    recordAttempt(q, knew);
+    $('#btn-next-q').classList.remove('hidden');
+    $('#btn-next-q').addEventListener('click', nextQuestion, { once: true });
+  }
+
+  // ── Record attempt ─────────────────────────────────────────────────
+  function recordAttempt(q, correct) {
+    // Track per-topic in local state
+    const t = q.topic || 'Unknown';
+    if (!quiz.topicResults[t]) quiz.topicResults[t] = { correct: 0, total: 0 };
+    quiz.topicResults[t].total++;
+    if (correct) quiz.topicResults[t].correct++;
+
+    // Persist to backend
+    api('/api/quiz/submit', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        session_id: quiz.sessionId,
+        dataset: quiz.dataset,
+        question_id: q.id,
+        topic: q.topic,
+        correct: correct,
+      }),
+    });
+
+    saveQuizState();
+  }
+
+  function nextQuestion() {
+    quiz.current++;
+    saveQuizState();
+    renderQuestion();
+  }
+
+  // ── Summary ────────────────────────────────────────────────────────
+  function showSummary() {
+    quizActive.classList.add('hidden');
+    quizSummary.classList.remove('hidden');
+
+    const pct = quiz.total ? Math.round((quiz.correct / quiz.total) * 100) : 0;
+    $('#summary-score-text').textContent = pct + '%';
+    $('#summary-detail').textContent = `${quiz.correct} / ${quiz.total} correct`;
+
+    // Per-topic breakdown
+    const topicsDiv = $('#summary-topics');
+    const entries = Object.entries(quiz.topicResults);
+    if (entries.length) {
+      topicsDiv.innerHTML = '<h3 style="font-family:var(--font-heading);font-size:1.3rem;margin-bottom:10px;">Topic Breakdown</h3>';
+      entries.forEach(([topic, data]) => {
+        const p = data.total ? Math.round((data.correct / data.total) * 100) : 0;
+        const barColor = p >= 70 ? 'var(--correct)' : p >= 40 ? 'var(--accent)' : 'var(--wrong)';
+        topicsDiv.innerHTML += `
+          <div class="topic-row">
+            <span class="topic-label">${escapeHtml(topic)}</span>
+            <div class="topic-bar-outer">
+              <div class="topic-bar-inner" style="width:${p}%;background:${barColor}"></div>
+            </div>
+            <span class="topic-pct" style="color:${barColor}">${p}%</span>
+            <span class="topic-count">${data.correct}/${data.total}</span>
+          </div>
+        `;
+      });
+    } else {
+      topicsDiv.innerHTML = '';
+    }
+
+    // Update progress bar to 100%
+    $('#progress-fill').style.width = '100%';
+    
+    // Clear state
+    quiz = null;
+    saveQuizState();
+  }
+
+  $('#btn-play-again').addEventListener('click', () => {
+    quizSummary.classList.add('hidden');
+    quizSetup.classList.remove('hidden');
+    quiz = null;
+    saveQuizState();
+  });
+
+  $('#btn-view-history').addEventListener('click', () => {
+    quiz = null;
+    saveQuizState();
+    quizSummary.classList.add('hidden');
+    quizSetup.classList.remove('hidden');
+    showPage('history');
+  });
+
+  // ── History page ───────────────────────────────────────────────────
+  async function loadHistory() {
+    const dsFilter = $('#history-ds-filter').value;
+
+    // Weak topics
+    const topicsUrl = dsFilter ? `/api/history/weak_topics?dataset=${dsFilter}` : '/api/history/weak_topics';
+    const topics = await api(topicsUrl);
+    const topicsList = $('#weak-topics-list');
+
+    if (topics.length === 0) {
+      topicsList.innerHTML = '<div class="empty-state"><div class="icon">📊</div><p>No data yet. Complete a quiz to see topic accuracy here.</p></div>';
+    } else {
+      topicsList.innerHTML = '';
+      topics.forEach(t => {
+        const barColor = t.pct >= 70 ? 'var(--correct)' : t.pct >= 40 ? 'var(--accent)' : 'var(--wrong)';
+        topicsList.innerHTML += `
+          <div class="topic-row">
+            <span class="topic-label">${escapeHtml(t.topic)}</span>
+            <div class="topic-bar-outer">
+              <div class="topic-bar-inner" style="width:${t.pct}%;background:${barColor}"></div>
+            </div>
+            <span class="topic-pct" style="color:${barColor}">${t.pct}%</span>
+            <span class="topic-count">${t.score}/${t.total}</span>
+          </div>
+        `;
+      });
+    }
+
+    // Sessions
+    const sessions = await api('/api/history/sessions');
+    const wrap = $('#sessions-table-wrap');
+
+    if (sessions.length === 0) {
+      wrap.innerHTML = '<div class="empty-state"><div class="icon">📝</div><p>No sessions yet.</p></div>';
+    } else {
+      let html = `
+        <table class="history-table">
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Dataset</th>
+              <th>Score</th>
+              <th>%</th>
+            </tr>
+          </thead>
+          <tbody>
+      `;
+      sessions.forEach(s => {
+        const d = new Date(s.started);
+        const dateStr = d.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }) + ' ' + d.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' });
+        const dsLabel = s.dataset === 'ml' ? 'ML / DS' : 'Aptitude';
+        const pctColor = s.pct >= 70 ? 'var(--correct)' : s.pct >= 40 ? 'var(--accent)' : 'var(--wrong)';
+        html += `
+          <tr>
+            <td>${dateStr}</td>
+            <td><span class="pill">${dsLabel}</span></td>
+            <td>${s.score} / ${s.total}</td>
+            <td style="font-weight:700;color:${pctColor}">${s.pct}%</td>
+          </tr>
+        `;
+      });
+      html += '</tbody></table>';
+      wrap.innerHTML = html;
+    }
+  }
+
+  $('#history-ds-filter').addEventListener('change', loadHistory);
+
+  // ── Flashcards page ────────────────────────────────────────────────
+  async function loadFlashcards() {
+    const container = $('#flashcard-container');
+    container.innerHTML = '<div class="empty-state">Loading deck...</div>';
+    $('#flashcard-controls').classList.add('hidden');
+    
+    fullFlashcardDeck = await api('/api/flashcards/deck');
+    
+    // Populate topics dropdown
+    const topics = [...new Set(fullFlashcardDeck.map(c => c.topic))].sort();
+    const topicSel = $('#fc-filter-topic');
+    topicSel.innerHTML = '<option value="all">All Topics</option>';
+    topics.forEach(t => {
+      if (!t) return;
+      const opt = document.createElement('option');
+      opt.value = t;
+      opt.textContent = t;
+      topicSel.appendChild(opt);
+    });
+
+    applyFlashcardFilters();
+  }
+
+  function applyFlashcardFilters() {
+    const topic = $('#fc-filter-topic').value;
+    const diff = $('#fc-filter-difficulty').value;
+    const status = $('#fc-filter-status').value;
+
+    flashcards = fullFlashcardDeck.filter(c => {
+      const matchTopic = (topic === 'all' || c.topic === topic);
+      const matchDiff = (diff === 'all' || (c.difficulty || 'Medium').toLowerCase() === diff.toLowerCase());
+      const matchStatus = (status === 'all' || c.status === status);
+      return matchTopic && matchDiff && matchStatus;
+    });
+
+    fcIndex = 0;
+    renderFlashcard();
+  }
+
+  // Attach filter events
+  $('#fc-filter-topic').addEventListener('change', applyFlashcardFilters);
+  $('#fc-filter-difficulty').addEventListener('change', applyFlashcardFilters);
+  $('#fc-filter-status').addEventListener('change', applyFlashcardFilters);
+
+  function renderFlashcard() {
+    const container = $('#flashcard-container');
+    const controls = $('#flashcard-controls');
+    
+    if (flashcards.length === 0 || fcIndex >= flashcards.length) {
+      if (flashcards.length === 0) {
+        container.innerHTML = '<div class="empty-state"><div class="icon">🔍</div><p>No flashcards match your current filters.</p></div>';
+      } else {
+        container.innerHTML = '<div class="empty-state"><div class="icon">🏆</div><p>Deck completed for now! Great job.</p></div>';
+      }
+      controls.classList.add('hidden');
+      return;
+    }
+
+    const c = flashcards[fcIndex];
+    const diff = (c.difficulty || 'medium').toLowerCase();
+    
+    container.innerHTML = `
+      <p style="color:var(--muted);font-size:0.85rem;margin-bottom:12px;">Card ${fcIndex+1} of ${flashcards.length}</p>
+      <div class="flashcard-scene">
+        <div class="flashcard" id="fc-card">
+          <div class="flashcard-face">
+            <div class="flashcard-meta">
+              <span class="status-pill status-${c.status}">${c.status}</span>
+              <span class="difficulty-badge ${diff}">${c.difficulty || 'Medium'}</span>
+            </div>
+            <p class="flashcard-text">${escapeHtml(c.question)}</p>
+            <p style="color:var(--muted);font-size:0.85rem;margin-top:24px;">Click to flip</p>
+          </div>
+          <div class="flashcard-face flashcard-back">
+            <div class="flashcard-meta">
+              <span class="pill">${escapeHtml(c.topic)}</span>
+              <span style="color:var(--muted);font-size:0.8rem;">Seen ${c.times_seen} time(s)</span>
+            </div>
+            <p class="flashcard-hint">${escapeHtml(c.hint)}</p>
+          </div>
+        </div>
+      </div>
+    `;
+
+    controls.classList.add('hidden');
+
+    $('#fc-card').addEventListener('click', function() {
+      if (!this.classList.contains('is-flipped')) {
+        this.classList.add('is-flipped');
+        controls.classList.remove('hidden');
+      }
+    });
+  }
+
+  $('#btn-fc-reviewing').addEventListener('click', () => rateFlashcard('reviewing'));
+  $('#btn-fc-mastered').addEventListener('click', () => rateFlashcard('mastered'));
+
+  async function rateFlashcard(status) {
+    const c = flashcards[fcIndex];
+    
+    // Update local state so it doesn't get lost on re-filter
+    c.status = status;
+    c.times_seen++;
+
+    // Fire and forget to backend
+    api('/api/flashcards/rate', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ card_id: c.id, status: status })
+    });
+    
+    fcIndex++;
+    renderFlashcard();
+  }
+
+  // ── Settings ───────────────────────────────────────────────────────
+  $('#btn-reset-history').addEventListener('click', () => {
+    $('#reset-default').classList.add('hidden');
+    $('#reset-confirm').classList.remove('hidden');
+    $('#reset-done').classList.add('hidden');
+  });
+
+  $('#btn-reset-cancel').addEventListener('click', () => {
+    $('#reset-confirm').classList.add('hidden');
+    $('#reset-default').classList.remove('hidden');
+  });
+
+  $('#btn-reset-yes').addEventListener('click', async () => {
+    $('#btn-reset-yes').disabled = true;
+    $('#btn-reset-yes').textContent = 'Deleting…';
+    await api('/api/settings/reset', { method: 'POST' });
+    $('#reset-confirm').classList.add('hidden');
+    $('#reset-done').classList.remove('hidden');
+    // After a beat, flip back to default state and show empty history
+    setTimeout(() => {
+      $('#reset-done').classList.add('hidden');
+      $('#reset-default').classList.remove('hidden');
+      $('#btn-reset-yes').disabled = false;
+      $('#btn-reset-yes').textContent = 'Yes, Delete Everything';
+      showPage('history');
+    }, 1200);
+  });
+
+  // ── Utils ──────────────────────────────────────────────────────────
+  function escapeHtml(str) {
+    if (!str) return '';
+    const div = document.createElement('div');
+    div.textContent = str;
+    return div.innerHTML;
+  }
+
+  // ── Boot ───────────────────────────────────────────────────────────
+  init();
+})();
+</script>
+
+</body>
+</html>
